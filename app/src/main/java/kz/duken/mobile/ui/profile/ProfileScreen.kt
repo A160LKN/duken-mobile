@@ -13,14 +13,18 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import kz.duken.mobile.BuildConfig
 import kz.duken.mobile.R
+
+private const val RELEASES_URL = "https://github.com/A160LKN/duken-mobile/releases/tag/v"
 
 @Composable
 fun ProfileScreen(email: String, serverUrl: String, onLogout: () -> Unit) {
@@ -45,8 +49,15 @@ fun ProfileScreen(email: String, serverUrl: String, onLogout: () -> Unit) {
         OutlinedButton(onClick = onLogout, modifier = Modifier.fillMaxWidth().testTag("logout_button")) {
             Text(stringResource(R.string.logout))
         }
-        Text(stringResource(R.string.version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.testTag("app_version"))
+        // Версия ведёт на страницу её релиза на GitHub: там список изменений и APK
+        val uriHandler = LocalUriHandler.current
+        TextButton(
+            // Без браузера на устройстве openUri бросает исключение — тогда просто ничего не делаем
+            onClick = { runCatching { uriHandler.openUri(RELEASES_URL + BuildConfig.VERSION_NAME) } },
+            modifier = Modifier.testTag("app_version"),
+        ) {
+            Text(stringResource(R.string.version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodySmall)
+        }
         if (BuildConfig.TEST_HOOKS) {
             Text(stringResource(R.string.server, serverUrl), style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.testTag("server_url"))

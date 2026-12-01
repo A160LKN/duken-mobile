@@ -1,5 +1,7 @@
 # Duken — a shop mobile app and its testing
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-3d5f8a)](LICENSE)
+
 [RU](README.md)
 
 A native Android app (Kotlin, Jetpack Compose) — a client for the [shop-api](https://github.com/A160LKN/shop-api) API —
@@ -7,6 +9,13 @@ and the full mobile QA cycle around it: test plan, checklists, Appium automation
 
 The focus is on what the web does not have: screen rotation, process death in the background, network loss mid-payment,
 the system Back button, Android 13+ permissions, links from other apps, TalkBack, large font.
+
+## About
+
+- **Purpose:** A native Android shop client and its mobile QA.
+- **Problem it solves:** Catch bugs the web never sees: screen rotation, process death in the background, network loss mid-payment, permissions, accessibility.
+- **Who it is for:** Mobile QA engineers and Android developers.
+- **Status:** Complete; CI on an Android emulator.
 
 ## Results
 
@@ -115,3 +124,9 @@ DataStore (session) · Retrofit + OkHttp + kotlinx.serialization · minSdk 26, t
 
 iOS · real payments · server push · tablets and foldables · upgrade-over-old-version testing
 (the app has a single database schema version — nothing to migrate).
+
+## Authorship and license
+
+© 2026 Aibol Kazbayev. The source code is available under the MIT License ([LICENSE](LICENSE)): you may use, modify and distribute it provided the copyright notice is kept. The project name and visual identity are not licensed.
+
+Questions and suggestions — [aibolkazbayev@gmail.com](mailto:aibolkazbayev@gmail.com) · [LinkedIn](https://www.linkedin.com/in/aibolkazbayev/). Vulnerabilities — see the [security policy](https://github.com/A160LKN/.github/blob/main/SECURITY.md).

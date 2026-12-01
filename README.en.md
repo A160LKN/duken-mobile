@@ -1,6 +1,6 @@
 # Duken — a shop mobile app and its testing
 
-[Русский](README.md) · **English**
+[RU](README.md)
 
 A native Android app (Kotlin, Jetpack Compose) — a client for the [shop-api](https://github.com/A160LKN/shop-api) API —
 and the full mobile QA cycle around it: test plan, checklists, Appium automation, bug reports, CI on an emulator.

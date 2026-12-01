@@ -1,6 +1,6 @@
 # Дүкен — мобильное приложение магазина и его тестирование
 
-**Русский** · [English](README.en.md)
+[EN](README.en.md)
 
 Нативное Android-приложение (Kotlin, Jetpack Compose) — клиент к API [shop-api](https://github.com/A160LKN/shop-api),
 и полный цикл мобильного QA к нему: тест-план, чек-листы, автотесты на Appium, баг-репорты, CI на эмуляторе.

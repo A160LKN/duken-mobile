@@ -203,6 +203,14 @@ def pytest_runtest_makereport(item, call):
             allure.attach(drv.get_screenshot_as_png(), "screen.png", allure.attachment_type.PNG)
             allure.attach(drv.page_source, "page.xml", allure.attachment_type.XML)
             allure.attach(device.adb("logcat", "-d", "-t", "300", check=False), "logcat.txt", allure.attachment_type.TEXT)
+            # Журнал без команд Appium — они вытесняют из последних 300 строк всё, что делали система и приложение
+            allure.attach(device.adb("logcat", "-d", "-t", "2000", "appium:S", check=False), "logcat-system.txt",
+                          allure.attachment_type.TEXT)
+            # Старты, рестарты и закрытия activity (wm_*), фокус ввода (input_focus) и стек задач в момент падения:
+            # по ним отличается повторный запрос от приложения от повторного показа диалога системой (BUG-011)
+            allure.attach(device.events_log(), "logcat-events.txt", allure.attachment_type.TEXT)
+            allure.attach(device.activities_dump(), "dumpsys-activities.txt", allure.attachment_type.TEXT)
+            allure.attach(device.focused_window(), "focused-window.txt", allure.attachment_type.TEXT)
         except Exception as e:  # артефакты не должны скрывать причину падения
             allure.attach(str(e), "artifacts-error.txt", allure.attachment_type.TEXT)
 

@@ -162,3 +162,30 @@ def dismiss_foreign_anr(attempts: int = 3) -> list[str]:
         closed.append(m.group(1))
         time.sleep(1)
     return closed
+
+
+# ---------- окна и activity: диагностика системных диалогов ----------
+
+def focused_window() -> str:
+    """Окно с фокусом ввода (mCurrentFocus), например «… GrantPermissionsActivity}»."""
+    import re as _re
+    m = _re.search(r"mCurrentFocus=(.*)", shell("dumpsys", "window", check=False))
+    return m.group(1).strip() if m else ""
+
+
+def events_log() -> str:
+    """Буфер events с последней очистки журнала: wm_create_activity, wm_restart_activity, wm_finish_activity,
+    input_focus и т. п. По нему видно, сколько раз приложение запускало activity и куда уходил фокус ввода."""
+    return adb("logcat", "-d", "-b", "events", check=False)
+
+
+def activity_starts(name: str) -> int:
+    """Сколько раз с последней очистки журнала запускалась activity (wm_create_activity с этим именем).
+    Повторный запрос разрешения приложением — это второй wm_create_activity для GrantPermissionsActivity;
+    повторный показ того же диалога системой нового wm_create_activity не даёт."""
+    return sum(1 for line in events_log().splitlines() if "wm_create_activity" in line and name in line)
+
+
+def activities_dump() -> str:
+    """Стек задач и activity — что сейчас поверх чего."""
+    return shell("dumpsys", "activity", "activities", check=False)

@@ -115,6 +115,14 @@ The `duken_api35` emulator is created once:
 [GitHub Actions](.github/workflows/ci.yml): build, unit tests, lint and debug/release APKs → E2E on an Android 15
 emulator (x86_64 + KVM) with the stub → smoke against the real shop-api in Docker Compose.
 
+## Versions and releases
+
+Versions follow [Semantic Versioning](https://semver.org/); the source of truth is `versionName`/`versionCode` in
+[app/build.gradle.kts](app/build.gradle.kts). History is in [CHANGELOG.md](CHANGELOG.md) (in Russian), release rules
+are in [CONTRIBUTING.md](CONTRIBUTING.md) (in Russian). [Releases](https://github.com/A160LKN/duken-mobile/releases)
+with the release APK are created by [release.yml](.github/workflows/release.yml) when `main` gets a new version.
+The version number in the app's profile links to its release page.
+
 ## App stack
 
 Kotlin 2.1 · Jetpack Compose (Material 3) · Navigation Compose · ViewModel + SavedStateHandle · Room (cart) ·

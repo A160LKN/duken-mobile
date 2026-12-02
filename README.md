@@ -115,6 +115,14 @@ maestro test maestro/                         # смоук на Maestro (нуж�
 [GitHub Actions](.github/workflows/ci.yml): сборка, юнит-тесты, lint и debug/release APK → E2E на эмуляторе
 Android 15 (x86_64 + KVM) с заглушкой → смоук против настоящего shop-api в Docker Compose.
 
+## Версии и релизы
+
+Версии — по [Semantic Versioning](https://semver.org/lang/ru/), источник — `versionName`/`versionCode` в
+[app/build.gradle.kts](app/build.gradle.kts). История — в [CHANGELOG.md](CHANGELOG.md), правила выпуска — в
+[CONTRIBUTING.md](CONTRIBUTING.md). [Релизы](https://github.com/A160LKN/duken-mobile/releases) создаёт
+[release.yml](.github/workflows/release.yml) при новой версии в `main`, с release APK. Номер версии в профиле
+приложения ведёт на страницу её релиза.
+
 ## Стек приложения
 
 Kotlin 2.1 · Jetpack Compose (Material 3) · Navigation Compose · ViewModel + SavedStateHandle · Room (корзина) ·

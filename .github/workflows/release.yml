@@ -1,0 +1,109 @@
+name: Release
+
+# Единый источник версии — versionName/versionCode в app/build.gradle.kts.
+# Push в main с версией, для которой ещё нет тега v<versionName>, создаёт тег и релиз:
+# текст — раздел версии из CHANGELOG.md, файл — release APK.
+# Ручной запуск с существующим тегом собирает APK из этого тега и прикладывает его к уже созданному релизу.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Существующий тег с релизом, например v1.0.0"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Релиз по версии из Gradle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ inputs.tag || github.sha }}
+
+      - name: Версия и проверки
+        id: version
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gradle_file=app/build.gradle.kts
+          name=$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\1/p' "$gradle_file")
+          code=$(sed -nE 's/^[[:space:]]*versionCode = ([0-9]+).*/\1/p' "$gradle_file")
+          tag="v$name"
+          echo "versionName=$name versionCode=$code"
+
+          if [ -n "$INPUT_TAG" ]; then
+            [ "$INPUT_TAG" = "$tag" ] || { echo "::error::В теге $INPUT_TAG versionName = $name"; exit 1; }
+            gh release view "$tag" > /dev/null || { echo "::error::Релиза $tag нет"; exit 1; }
+            echo "mode=upload" >> "$GITHUB_OUTPUT"
+          elif git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
+            echo "Тег $tag уже есть — новой версии нет, релиз не нужен."
+            echo "mode=skip" >> "$GITHUB_OUTPUT"
+            exit 0
+          else
+            echo "$name" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' \
+              || { echo "::error::versionName '$name' не SemVer MAJOR.MINOR.PATCH"; exit 1; }
+            prev=$(git tag -l 'v*' --sort=-v:refname | head -n 1)
+            if [ -n "$prev" ]; then
+              prev_code=$(git show "$prev:$gradle_file" | sed -nE 's/^[[:space:]]*versionCode = ([0-9]+).*/\1/p')
+              [ "$code" -gt "$prev_code" ] \
+                || { echo "::error::versionCode $code должен быть больше, чем в $prev ($prev_code)"; exit 1; }
+            fi
+            echo "mode=create" >> "$GITHUB_OUTPUT"
+          fi
+
+          # Текст релиза — раздел версии из CHANGELOG.md без заголовка
+          awk -v v="$name" '
+            index($0, "## [" v "]") == 1 { on = 1; next }
+            on && (/^## \[/ || /^\[[^]]+\]: /) { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          [ -s notes.md ] || { echo "::error::В CHANGELOG.md нет раздела ## [$name]"; exit 1; }
+          {
+            echo
+            echo "---"
+            echo
+            echo "APK собран в GitHub Actions и подписан debug-ключом сборки: его можно поставить на эмулятор или устройство"
+            echo "с разрешённой установкой из неизвестных источников. Обновление поверх APK из другого релиза потребует удалить"
+            echo "приложение: у каждой сборки свой debug-ключ."
+          } >> notes.md
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        if: steps.version.outputs.mode != 'skip'
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.version.outputs.mode != 'skip'
+      - name: Release APK
+        if: steps.version.outputs.mode != 'skip'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "duken-$TAG.apk"
+
+      - name: Тег и релиз
+        if: steps.version.outputs.mode == 'create'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$TAG" "duken-$TAG.apk" --target "$GITHUB_SHA" --title "$TAG" --notes-file notes.md
+
+      - name: APK к существующему релизу
+        if: steps.version.outputs.mode == 'upload'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" "duken-$TAG.apk" --clobber

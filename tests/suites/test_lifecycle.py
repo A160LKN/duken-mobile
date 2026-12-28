@@ -94,8 +94,11 @@ class TestBackground:
     def test_process_death_on_login_keeps_email(self, app):
         login = app.start()
         login.type("email_input", "restore@test.kz")
+        login.type("password_input", "Secret-123")
         device.kill_in_background()
         device.bring_to_front()
         login = LoginPage(app.driver)
         assert login.is_open()
         assert login.text("email_input") == "restore@test.kz"
+        # Пароль живёт только в памяти: система сохраняет состояние экрана, и пароля в нём быть не должно
+        assert len(login.text("password_input")) != len("Secret-123")

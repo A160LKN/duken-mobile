@@ -23,6 +23,10 @@ class AuthViewModel(private val repo: AuthRepository, private val saved: SavedSt
     /** Поля формы — в SavedStateHandle: не теряются при повороте экрана и после гибели процесса */
     val email: StateFlow<String> = saved.getStateFlow(KEY_EMAIL, "")
 
+    /** Пароль — только в памяти: переживает поворот, но не попадает в сохранённое состояние, которое хранит система */
+    private val _password = MutableStateFlow("")
+    val password: StateFlow<String> = _password.asStateFlow()
+
     private val _state = MutableStateFlow(AuthState())
     val state: StateFlow<AuthState> = _state.asStateFlow()
 
@@ -31,10 +35,14 @@ class AuthViewModel(private val repo: AuthRepository, private val saved: SavedSt
         _state.update { it.copy(emailInvalid = false, error = null) }
     }
 
-    fun clearErrors() = _state.update { it.copy(passwordTooShort = false, error = null) }
+    fun onPassword(value: String) {
+        _password.value = value
+        _state.update { it.copy(passwordTooShort = false, error = null) }
+    }
 
-    fun submit(register: Boolean, password: String) {
+    fun submit(register: Boolean) {
         if (_state.value.busy) return
+        val password = _password.value
         val mail = email.value.trim()
         val emailInvalid = !EMAIL.matches(mail)
         val tooShort = password.length < 8
@@ -47,7 +55,7 @@ class AuthViewModel(private val repo: AuthRepository, private val saved: SavedSt
             val result = if (register) repo.register(mail, password) else repo.login(mail, password)
             _state.update {
                 when (result) {
-                    is ApiResult.Ok -> AuthState()
+                    is ApiResult.Ok -> AuthState().also { _password.value = "" }
                     is ApiResult.Fail -> AuthState(error = result.error)
                 }
             }

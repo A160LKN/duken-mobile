@@ -7,7 +7,7 @@
     "appium:driver": "APPIUM_HOME=.appium appium driver install uiautomator2"
   },
   "devDependencies": {
-    "appium": "^4.0.0"
+    "appium": "^4.1.0"
   },
   "overrides": {
     "readdir-glob": {

@@ -107,6 +107,7 @@ class Session:
 def appium_session(appium_server):
     # Свежесобранный APK ставится явно: enforceAppInstall не переустанавливает ту же versionCode
     device.install(config.APK_PATH)
+    device.ensure_screen_draws()
     session = Session()
     yield session
     session.driver.quit()

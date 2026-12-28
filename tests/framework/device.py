@@ -38,6 +38,35 @@ def open_link(uri: str):
     shell("am", "start", "-W", "-a", "android.intent.action.VIEW", "-d", uri)
 
 
+def screen_is_blank() -> bool:
+    """Экран залит одним цветом (кроме полосы жестов внизу): приложение запущено, но ничего не нарисовано."""
+    raw = subprocess.run(["adb", "-s", config.DEVICE_SERIAL, "exec-out", "screencap"],
+                         capture_output=True, timeout=30, check=True).stdout
+    width, height = int.from_bytes(raw[0:4], "little"), int.from_bytes(raw[4:8], "little")
+    pixels = raw[len(raw) - width * height * 4:]
+    middle = pixels[width * (height // 10) * 4:width * (height * 8 // 10) * 4]
+    return len({middle[i:i + 4] for i in range(0, len(middle), 4 * 97)}) <= 1
+
+
+def ensure_screen_draws(attempts: int = 3):
+    """Эмулятор в CI иногда стартует с чёрным экраном и не принимает нажатия, пока поверхность не создадут заново.
+
+    Это сбой графики эмулятора, а не приложения: поворот туда и обратно его чинит. Проверка — один раз,
+    до первого теста; если экран так и не рисуется, прогон останавливается с понятной причиной.
+    """
+    for _ in range(attempts):
+        launch()
+        for _ in range(10):
+            if not screen_is_blank():
+                return
+            time.sleep(1)
+        for rotation in ("1", "0"):
+            shell("settings", "put", "system", "accelerometer_rotation", "0")
+            shell("settings", "put", "system", "user_rotation", rotation)
+            time.sleep(2)
+    raise RuntimeError("эмулятор не рисует экран: сплошной цвет даже после поворота")
+
+
 def press_home():
     shell("input", "keyevent", "KEYCODE_HOME")
 

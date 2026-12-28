@@ -50,8 +50,7 @@ fun AuthScreen(
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val email by vm.email.collectAsStateWithLifecycle()
-    // Пароль не кладётся в SavedStateHandle: он не должен попадать в сохранённое состояние на диске
-    var password by rememberSaveable { mutableStateOf("") }
+    val password by vm.password.collectAsStateWithLifecycle()
     var visible by rememberSaveable { mutableStateOf(false) }
 
     Column(
@@ -89,7 +88,7 @@ fun AuthScreen(
         )
         OutlinedTextField(
             value = password,
-            onValueChange = { password = it; vm.clearErrors() },
+            onValueChange = vm::onPassword,
             label = { Text(stringResource(R.string.password)) },
             singleLine = true,
             isError = state.passwordTooShort,
@@ -106,14 +105,14 @@ fun AuthScreen(
                 }
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { vm.submit(register, password) }),
+            keyboardActions = KeyboardActions(onDone = { vm.submit(register) }),
             modifier = Modifier.fillMaxWidth().testTag("password_input"),
         )
         state.error?.let {
             Text(errorText(it), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("auth_error"))
         }
         Button(
-            onClick = { vm.submit(register, password) },
+            onClick = { vm.submit(register) },
             enabled = !state.busy,
             modifier = Modifier.fillMaxWidth().testTag(if (register) "register_button" else "login_button"),
         ) {

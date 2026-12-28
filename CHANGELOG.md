@@ -5,6 +5,11 @@
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-12-28
+
+`versionCode = 2`. Первый релиз с готовым APK. Он подписан другим ключом, чем прежние сборки, поэтому версию 1.0.0
+перед установкой нужно удалить.
+
 ### Added
 
 - Номер версии в профиле стал ссылкой на страницу релиза этой версии на GitHub.
@@ -21,6 +26,10 @@
   существующему релизу.
 
 </details>
+
+### Changed
+
+- Обновлены Retrofit 3.0.0 и Gradle 9.9.4.
 
 ### Security
 
@@ -82,5 +91,6 @@
 
 </details>
 
-[Unreleased]: https://github.com/A160LKN/duken-mobile/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/A160LKN/duken-mobile/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/A160LKN/duken-mobile/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/A160LKN/duken-mobile/releases/tag/v1.0.0

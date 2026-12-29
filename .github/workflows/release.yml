@@ -73,9 +73,8 @@ jobs:
             echo
             echo "---"
             echo
-            echo "APK собран в GitHub Actions и подписан debug-ключом сборки: его можно поставить на эмулятор или устройство"
-            echo "с разрешённой установкой из неизвестных источников. Обновление поверх APK из другого релиза потребует удалить"
-            echo "приложение: у каждой сборки свой debug-ключ."
+            echo "APK собран в GitHub Actions и подписан постоянным ключом: версии начиная с 1.1.1 обновляются поверх друг друга."
+            echo "Версии 1.1.0 и старше нужно один раз удалить. Для установки разрешите приложения из неизвестных источников."
           } >> notes.md
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
@@ -86,13 +85,25 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v6
         if: steps.version.outputs.mode != 'skip'
+      - name: Ключ подписи
+        if: steps.version.outputs.mode != 'skip'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+        run: ./scripts/release-key.sh "$RUNNER_TEMP/release.p12"
       - name: Release APK
         if: steps.version.outputs.mode != 'skip'
         env:
           TAG: ${{ steps.version.outputs.tag }}
+          RELEASE_KEYSTORE_FILE: ${{ runner.temp }}/release.p12
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
         run: |
           ./gradlew --no-daemon assembleRelease
           cp app/build/outputs/apk/release/app-release.apk "duken-$TAG.apk"
+          ./scripts/check-apk-key.sh "duken-$TAG.apk"
+      - name: Удалить ключ
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.p12"
 
       - name: Тег и релиз
         if: steps.version.outputs.mode == 'create'

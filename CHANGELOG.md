@@ -5,6 +5,23 @@
 
 ## [Unreleased]
 
+## [1.1.1] — 2026-12-29
+
+`versionCode = 3`. **Один раз удалите приложение перед установкой**, если стоит 1.1.0 или старше: после этого нужно
+снова войти. Дальше новые версии ставятся поверх, вход сохраняется.
+
+### Changed
+
+- APK подписан постоянным ключом, поэтому обновления больше не требуют удалять приложение.
+
+<details>
+<summary>Технические подробности</summary>
+
+- Ключ хранится в секретах GitHub Actions. Без него выпуск останавливается, а отпечаток сертификата сверяется после сборки.
+- Обычной сборке и CI для pull request ключ не нужен: `assembleRelease` без него собирает неподписанный APK.
+
+</details>
+
 ## [1.1.0] — 2026-12-28
 
 `versionCode = 2`. Первый релиз с готовым APK. Он подписан другим ключом, чем прежние сборки, поэтому версию 1.0.0
@@ -91,6 +108,7 @@
 
 </details>
 
-[Unreleased]: https://github.com/A160LKN/duken-mobile/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/A160LKN/duken-mobile/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/A160LKN/duken-mobile/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/A160LKN/duken-mobile/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/A160LKN/duken-mobile/releases/tag/v1.0.0

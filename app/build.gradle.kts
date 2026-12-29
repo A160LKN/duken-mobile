@@ -14,9 +14,22 @@ android {
         applicationId = "kz.duken.mobile"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.1.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // Ключ выпуска приходит только из переменных окружения (в GitHub Actions — из секретов). Без него
+    // assembleRelease собирает неподписанный APK: сборку проверить можно, а установить или выпустить — нет
+    val releaseKeystore = providers.environmentVariable("RELEASE_KEYSTORE_FILE").orNull?.takeIf { it.isNotBlank() }
+    if (releaseKeystore != null) {
+        signingConfigs.create("release") {
+            storeFile = file(releaseKeystore)
+            storeType = "pkcs12"
+            storePassword = providers.environmentVariable("RELEASE_KEYSTORE_PASSWORD").get()
+            keyAlias = "duken"
+            keyPassword = storePassword
+        }
     }
 
     buildTypes {
@@ -30,8 +43,7 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             buildConfigField("String", "API_BASE_URL", "\"https://shop-api-yka7.onrender.com/\"")
             buildConfigField("boolean", "TEST_HOOKS", "false")
-            // Портфолио: release подписывается debug-ключом, чтобы его можно было поставить на эмулятор
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 

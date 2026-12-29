@@ -11,6 +11,9 @@ allure-results/
 allure-report/
 artifacts/
 *.apk
+*.p12
+*.jks
+*.keystore
 !tests/fixtures/*.apk
 .appium/
 node_modules/

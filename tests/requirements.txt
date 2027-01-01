@@ -1,4 +1,4 @@
 Appium-Python-Client>=6.7.12
 pytest>=9.2.0
-allure-pytest>=2.16.2
+allure-pytest>=2.17.0
 requests>=2.34.2
